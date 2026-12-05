@@ -1,27 +1,38 @@
-import axios from 'axios'
+
+import axios from "axios";
 
 const api = axios.create({
-  baseURL: 'http://localhost:5000'
-})
+  baseURL:
+    import.meta.env.VITE_API_URL ||
+    "http://localhost:5000",
+});
 
-// READ all blogs
-export const getBlogs = () =>
-  api.get('/blogs?_sort=date&_order=desc')
+// Get all blogs
+export const getBlogs = async () => {
+  const response = await api.get("/blogs");
+  return response.data;
+};
 
-// READ single blog
-export const getBlog = (id) =>
-  api.get(`/blogs/${id}`)
+// Get a single blog
+export const getBlog = async (id) => {
+  const response = await api.get(`/blogs/${id}`);
+  return response.data;
+};
 
-// CREATE blog
-export const createBlog = (blog) =>
-  api.post('/blogs', blog)
+// Create a new blog
+export const createBlog = async (blogData) => {
+  const response = await api.post("/blogs", blogData);
+  return response.data;
+};
 
-// UPDATE blog
-export const updateBlog = (id, blog) =>
-  api.put(`/blogs/${id}`, blog)
+// Update an existing blog
+export const updateBlog = async (id, blogData) => {
+  const response = await api.put(`/blogs/${id}`, blogData);
+  return response.data;
+};
 
-// DELETE blog
-export const deleteBlog = (id) =>
-  api.delete(`/blogs/${id}`)
-
-export default api
+// Delete a blog
+export const deleteBlog = async (id) => {
+  const response = await api.delete(`/blogs/${id}`);
+  return response.data;
+};

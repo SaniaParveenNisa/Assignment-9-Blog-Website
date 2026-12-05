@@ -11,16 +11,20 @@ import {
   BlogCard as Card
 } from '../styles/Components'
 
+
 const excerpt = (text = '') => {
+  const safeText = typeof text === 'string' ? text : '';
 
-  return text.length > 105
-    ? `${text.slice(0, 105).trim()}...`
-    : text
+  return safeText.length > 105
+    ? `${safeText.slice(0, 105).trim()}...`
+    : safeText;
+};
 
-}
+
+
 
 export default function BlogCard({ blog, onDelete }) {
-
+  if (!blog) return null;
   return (
 
     <Card>

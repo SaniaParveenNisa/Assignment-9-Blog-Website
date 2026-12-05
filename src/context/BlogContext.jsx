@@ -1,98 +1,87 @@
+
 import {
   createContext,
   useCallback,
   useContext,
   useEffect,
   useState
-} from 'react'
+} from 'react';
 
 import {
   getBlogs,
   createBlog,
   updateBlog,
   deleteBlog
-} from '../api/blogApi'
+} from '../api/blogApi';
 
-const BlogContext = createContext(null)
+const BlogContext = createContext(null);
 
 export function BlogProvider({ children }) {
+  const [blogs, setBlogs] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
-  const [blogs, setBlogs] = useState([])
-
-  const [loading, setLoading] = useState(true)
-
-  const [error, setError] = useState('')
-
+  // READ ALL BLOGS
   const refreshBlogs = useCallback(async () => {
-
-    setLoading(true)
-    setError('')
+    setLoading(true);
+    setError('');
 
     try {
+      const data = await getBlogs();
 
-      const response = await getBlogs()
-
-      setBlogs(response.data)
-
+      setBlogs(Array.isArray(data) ? data : []);
     } catch (err) {
-
+      console.error('Fetch blogs error:', err);
       setError(
-        'Something went wrong. Please check that JSON Server is running, then try again.'
-      )
-
+        'Something went wrong. Please check your API connection.'
+      );
+      setBlogs([]);
     } finally {
-
-      setLoading(false)
-
+      setLoading(false);
     }
-
-  }, [])
+  }, []);
 
   useEffect(() => {
-    refreshBlogs()
-  }, [refreshBlogs])
+    refreshBlogs();
+  }, [refreshBlogs]);
 
-  // CREATE
+  // CREATE BLOG
   const addBlog = async (blog) => {
-
-    const response = await createBlog(blog)
+    const newBlog = await createBlog(blog);
 
     setBlogs(current => [
-      response.data,
+      newBlog,
       ...current
-    ])
+    ]);
 
-    return response.data
-  }
+    return newBlog;
+  };
 
-  // UPDATE
+  // UPDATE BLOG
   const editBlog = async (id, blog) => {
-
-    const response = await updateBlog(id, blog)
+    const updatedBlog = await updateBlog(id, blog);
 
     setBlogs(current =>
       current.map(item =>
         String(item.id) === String(id)
-          ? response.data
+          ? updatedBlog
           : item
       )
-    )
+    );
 
-    return response.data
-  }
+    return updatedBlog;
+  };
 
-  // DELETE
+  // DELETE BLOG
   const removeBlog = async (id) => {
-
-    await deleteBlog(id)
+    await deleteBlog(id);
 
     setBlogs(current =>
       current.filter(
         item => String(item.id) !== String(id)
       )
-    )
-
-  }
+    );
+  };
 
   return (
     <BlogContext.Provider
@@ -108,19 +97,17 @@ export function BlogProvider({ children }) {
     >
       {children}
     </BlogContext.Provider>
-  )
-
+  );
 }
 
 export const useBlogs = () => {
-
-  const value = useContext(BlogContext)
+  const value = useContext(BlogContext);
 
   if (!value) {
     throw new Error(
       'useBlogs must be used inside BlogProvider'
-    )
+    );
   }
 
-  return value
-}
+  return value;
+};
